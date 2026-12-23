@@ -1,0 +1,255 @@
+<%- include('partials/header') %>
+    <main class="booking-page">
+      <section class="booking-section">
+        <div class="container">
+          <div class="booking-heading">
+            <a class="booking-back" href="/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to home</a>
+            <span class="eyebrow">A few steps to better care</span>
+            <h1><%= confirmed ? 'Your appointment is booked' : 'Book an appointment' %></h1>
+            <p><%= confirmed ? 'Your appointment details have been saved.' : 'Choose your care, find a convenient time, and share your contact details.' %></p>
+          </div>
+
+          <% if (Object.keys(errors).length > 0) { %>
+            <div class="booking-alert booking-alert-error" role="alert">
+              <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+              <div><strong>Please review your details</strong><span>Correct the highlighted fields before confirming.</span></div>
+            </div>
+          <% } %>
+
+          <div class="booking-card">
+            <% if (confirmed) { %>
+              <section class="booking-confirmation" role="status">
+                <span class="booking-confirmation-icon"><i class="bi bi-check2" aria-hidden="true"></i></span>
+                <span class="booking-step-kicker">Booking reference #<%= bookingRecord.id %></span>
+                <h2>Thank you, <%= bookingRecord.patientName %></h2>
+                <p>Your appointment has been saved with status <strong><%= bookingRecord.status %></strong>.</p>
+                <div class="booking-summary">
+                  <h3><i class="bi bi-clipboard2-check" aria-hidden="true"></i> Appointment details</h3>
+                  <dl>
+                    <div><dt>Specialty</dt><dd><%= bookingRecord.specialty %></dd></div>
+                    <div><dt>Doctor</dt><dd><%= bookingRecord.doctor %></dd></div>
+                    <div><dt>Date</dt><dd><%= values.date %></dd></div>
+                    <div><dt>Time</dt><dd><%= values.time %></dd></div>
+                    <div><dt>Patient</dt><dd><%= bookingRecord.patientName %></dd></div>
+                    <div><dt>Phone</dt><dd><%= bookingRecord.patientPhone %></dd></div>
+                    <div><dt>Email</dt><dd><%= bookingRecord.patientEmail %></dd></div>
+                  </dl>
+                </div>
+                <div class="booking-actions">
+                  <a class="btn btn-outline-secondary" href="/">Return to home</a>
+                  <a class="btn btn-primary" href="/booking">Book another appointment</a>
+                </div>
+              </section>
+            <% } else { %>
+            <div class="booking-progress" aria-label="Booking steps">
+              <span class="booking-progress-step" data-progress="1">1 <span>Specialty</span></span>
+              <span class="booking-progress-line"></span>
+              <span class="booking-progress-step" data-progress="2">2 <span>Doctor</span></span>
+              <span class="booking-progress-line"></span>
+              <span class="booking-progress-step" data-progress="3">3 <span>Date &amp; time</span></span>
+              <span class="booking-progress-line"></span>
+              <span class="booking-progress-step" data-progress="4">4 <span>Your details</span></span>
+            </div>
+
+            <form action="/booking" method="post" id="bookingForm" novalidate>
+              <section class="booking-step" data-step="1">
+                <span class="booking-step-kicker">Step 1 of 4</span>
+                <h2>Choose a specialty</h2>
+                <p class="booking-step-copy">What would you like help with?</p>
+                <div class="specialty-options">
+                  <% Object.keys(doctors).forEach((specialty, index) => { %>
+                    <label class="specialty-option">
+                      <input type="radio" name="specialty" value="<%= specialty %>" required <%= values.specialty === specialty ? 'checked' : '' %>>
+                      <span class="specialty-option-icon"><i class="bi <%= ['bi-clipboard2-pulse', 'bi-ear', 'bi-emoji-smile', 'bi-heart-pulse'][index] %>" aria-hidden="true"></i></span>
+                      <span class="specialty-option-name"><%= specialty %></span>
+                      <i class="bi bi-check-circle-fill specialty-option-check" aria-hidden="true"></i>
+                    </label>
+                  <% }) %>
+                </div>
+                <% if (errors.specialty) { %><p class="field-error"><%= errors.specialty %></p><% } %>
+                <div class="booking-actions"><span></span><button class="btn btn-primary booking-next" type="button">Continue <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div>
+              </section>
+
+              <section class="booking-step" data-step="2" hidden>
+                <span class="booking-step-kicker">Step 2 of 4</span>
+                <h2>Choose your doctor</h2>
+                <p class="booking-step-copy">Select the doctor for your chosen specialty.</p>
+                <label class="booking-label" for="doctor">Available doctor</label>
+                <select class="form-select booking-control" id="doctor" name="doctor" required>
+                  <option value="">Choose your doctor</option>
+                  <% Object.entries(doctors).forEach(([specialty, doctor]) => { %>
+                    <option value="<%= doctor %>" data-specialty="<%= specialty %>" <%= values.doctor === doctor ? 'selected' : '' %>><%= doctor %></option>
+                  <% }) %>
+                </select>
+                <% if (errors.doctor) { %><p class="field-error"><%= errors.doctor %></p><% } %>
+                <div class="booking-actions">
+                  <button class="btn btn-outline-secondary booking-back-step" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
+                  <button class="btn btn-primary booking-next" type="button">Continue <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </div>
+              </section>
+
+              <section class="booking-step" data-step="3" hidden>
+                <span class="booking-step-kicker">Step 3 of 4</span>
+                <h2>Choose a date and time</h2>
+                <p class="booking-step-copy">Appointments are available Monday to Saturday, 9am–9pm.</p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="booking-label" for="date">Appointment date</label>
+                    <input class="form-control booking-control" type="date" id="date" name="date" min="<%= today %>" value="<%= values.date || '' %>" required>
+                    <% if (errors.date) { %><p class="field-error"><%= errors.date %></p><% } %>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="booking-label" for="time">Available time</label>
+                    <select class="form-select booking-control" id="time" name="time" required>
+                      <option value="">Choose a time</option>
+                      <% timeSlots.forEach((slot) => { %>
+                        <% const [hour, minute] = slot.split(':').map(Number); const displayHour = hour % 12 || 12; const period = hour < 12 ? 'am' : 'pm'; %>
+                        <option value="<%= slot %>" <%= values.time === slot ? 'selected' : '' %>><%= displayHour %>:<%= String(minute).padStart(2, '0') %><%= period %></option>
+                      <% }) %>
+                    </select>
+                    <% if (errors.time) { %><p class="field-error"><%= errors.time %></p><% } %>
+                  </div>
+                </div>
+                <div class="booking-actions">
+                  <button class="btn btn-outline-secondary booking-back-step" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
+                  <button class="btn btn-primary booking-next" type="button">Continue <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </div>
+              </section>
+
+              <section class="booking-step" data-step="4" hidden>
+                <span class="booking-step-kicker">Step 4 of 4</span>
+                <h2>Your contact details</h2>
+                <p class="booking-step-copy">We’ll use these details for your appointment enquiry.</p>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="booking-label" for="patientName">Full name</label>
+                    <input class="form-control booking-control" type="text" id="patientName" name="patientName" autocomplete="name" minlength="2" maxlength="100" value="<%= values.patientName || '' %>" required>
+                    <% if (errors.patientName) { %><p class="field-error"><%= errors.patientName %></p><% } %>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="booking-label" for="patientPhone">Phone number</label>
+                    <input class="form-control booking-control" type="tel" id="patientPhone" name="patientPhone" autocomplete="tel" inputmode="tel" value="<%= values.patientPhone || '' %>" required>
+                    <% if (errors.patientPhone) { %><p class="field-error"><%= errors.patientPhone %></p><% } %>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="booking-label" for="patientEmail">Email address</label>
+                    <input class="form-control booking-control" type="email" id="patientEmail" name="patientEmail" autocomplete="email" maxlength="254" value="<%= values.patientEmail || userEmail || '' %>" required <%= userEmail ? 'readonly' : '' %>>
+                    <% if (errors.patientEmail) { %><p class="field-error"><%= errors.patientEmail %></p><% } %>
+                  </div>
+                </div>
+
+                <div class="booking-summary" aria-live="polite">
+                  <h3><i class="bi bi-clipboard2-check" aria-hidden="true"></i> Appointment summary</h3>
+                  <dl>
+                    <div><dt>Specialty</dt><dd data-summary="specialty"><%= values.specialty || 'Choose a specialty' %></dd></div>
+                    <div><dt>Doctor</dt><dd data-summary="doctor"><%= values.doctor || 'Choose a doctor' %></dd></div>
+                    <div><dt>Date</dt><dd data-summary="date"><%= values.date || 'Choose a date' %></dd></div>
+                    <div><dt>Time</dt><dd data-summary="time"><%= values.time || 'Choose a time' %></dd></div>
+                    <div><dt>Patient</dt><dd data-summary="patient"><%= values.patientName || 'Enter your name' %></dd></div>
+                    <div><dt>Phone</dt><dd data-summary="phone"><%= values.patientPhone || 'Enter your phone number' %></dd></div>
+                    <div><dt>Email</dt><dd data-summary="email"><%= values.patientEmail || 'Enter your email address' %></dd></div>
+                  </dl>
+                  <p>Review your details before confirming your appointment.</p>
+                </div>
+                <div class="booking-actions">
+                  <button class="btn btn-outline-secondary booking-back-step" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
+                  <button class="btn btn-primary booking-confirm" type="submit">Pay AED 100 deposit with Stripe <i class="bi bi-credit-card" aria-hidden="true"></i></button>
+                </div>
+                <p class="booking-step-copy">You’ll continue to Stripe’s secure checkout to pay the refundable deposit.</p>
+              </section>
+            </form>
+            <% } %>
+          </div>
+        </div>
+      </section>
+    </main>
+    <% if (!confirmed) { %>
+    <script>
+      (() => {
+        const form = document.getElementById('bookingForm');
+        const steps = Array.from(form.querySelectorAll('.booking-step'));
+        const progress = Array.from(document.querySelectorAll('[data-progress]'));
+        const doctorSelect = document.getElementById('doctor');
+        const dateInput = document.getElementById('date');
+        const specialtyDoctors = <%- JSON.stringify(doctors) %>;
+        let currentStep = <%= step %>;
+
+        const selected = (name) => form.querySelector(`[name="${name}"]:checked`)?.value || form.elements[name]?.value || '';
+        const updateSummary = () => {
+          const date = selected('date');
+          const time = selected('time');
+          const dateValue = date ? new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'Choose a date';
+          const timeOption = form.elements.time.selectedOptions[0];
+          const values = {
+            specialty: selected('specialty') || 'Choose a specialty',
+            doctor: selected('doctor') || 'Choose a doctor',
+            date: dateValue,
+            time: timeOption && timeOption.value ? timeOption.textContent : 'Choose a time',
+            patient: selected('patientName') || 'Enter your name',
+            phone: selected('patientPhone') || 'Enter your phone number',
+            email: selected('patientEmail') || 'Enter your email address',
+          };
+          Object.entries(values).forEach(([key, value]) => {
+            const target = document.querySelector(`[data-summary="${key}"]`);
+            if (target) target.textContent = value;
+          });
+        };
+        const showStep = (step) => {
+          currentStep = step;
+          steps.forEach((section) => { section.hidden = Number(section.dataset.step) !== step; });
+          progress.forEach((item) => {
+            const number = Number(item.dataset.progress);
+            item.classList.toggle('is-current', number === step);
+            item.classList.toggle('is-complete', number < step);
+          });
+          if (step === 4) updateSummary();
+        };
+        const syncDoctor = () => {
+          const specialty = selected('specialty');
+          doctorSelect.value = specialtyDoctors[specialty] || '';
+          doctorSelect.disabled = !specialty;
+          Array.from(doctorSelect.options).forEach((option) => {
+            option.hidden = Boolean(option.dataset.specialty && option.dataset.specialty !== specialty);
+          });
+        };
+        const validateDateChoice = () => {
+          const date = dateInput.value ? new Date(`${dateInput.value}T00:00:00Z`) : null;
+          dateInput.setCustomValidity(date && date.getUTCDay() === 0 ? 'The clinic is closed on Sundays. Choose another date.' : '');
+        };
+
+        form.querySelectorAll('.booking-next').forEach((button) => {
+          button.addEventListener('click', () => {
+            const section = steps.find((item) => Number(item.dataset.step) === currentStep);
+            const controls = Array.from(section.querySelectorAll('input, select'));
+            const invalid = controls.find((control) => !control.checkValidity());
+            if (invalid) {
+              invalid.reportValidity();
+              return;
+            }
+            showStep(Math.min(currentStep + 1, steps.length));
+          });
+        });
+        form.querySelectorAll('.booking-back-step').forEach((button) => {
+          button.addEventListener('click', () => showStep(Math.max(currentStep - 1, 1)));
+        });
+        form.querySelectorAll('[name="specialty"]').forEach((input) => input.addEventListener('change', syncDoctor));
+        dateInput.addEventListener('change', validateDateChoice);
+        form.addEventListener('input', updateSummary);
+        form.addEventListener('change', updateSummary);
+        form.addEventListener('submit', (event) => {
+          if (!form.checkValidity()) {
+            event.preventDefault();
+            const firstInvalid = form.querySelector(':invalid');
+            const section = firstInvalid?.closest('.booking-step');
+            if (section) showStep(Number(section.dataset.step));
+            firstInvalid?.reportValidity();
+          }
+        });
+
+        syncDoctor();
+        validateDateChoice();
+        showStep(currentStep);
+      })();
+    </script>
+    <% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+    <main class="auth-page">
+      <section class="auth-section container">
+        <div class="auth-card">
+          <span class="eyebrow"><%= mode === 'register' ? 'Create your patient account' : 'Welcome back' %></span>
+          <h1><%= mode === 'register' ? 'Register' : 'Login' %></h1>
+          <p><%= mode === 'register' ? 'Use your email to manage your appointments.' : 'Log in to view and manage your appointments.' %></p>
+
+          <% if (error) { %>
+            <div class="booking-alert booking-alert-error" role="alert">
+              <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+              <div><strong><%= error %></strong></div>
+            </div>
+          <% } %>
+
+          <form action="/<%= mode %>" method="post">
+            <div class="mb-3">
+              <label class="booking-label" for="email">Email address</label>
+              <input class="form-control booking-control" type="email" id="email" name="email" autocomplete="email" maxlength="254" value="<%= email %>" required>
+            </div>
+            <div class="mb-4">
+              <label class="booking-label" for="password">Password</label>
+              <input class="form-control booking-control" type="password" id="password" name="password" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>" <%= mode === 'register' ? 'minlength="8" maxlength="72"' : '' %> required>
+              <% if (mode === 'register') { %><small class="auth-help">Use at least 8 characters (up to 72 UTF-8 bytes).</small><% } %>
+            </div>
+            <button class="btn btn-primary w-100" type="submit"><%= mode === 'register' ? 'Create account' : 'Login' %></button>
+          </form>
+
+          <p class="auth-switch">
+            <%= mode === 'register' ? 'Already have an account?' : 'New to the clinic?' %>
+            <a href="<%= mode === 'register' ? '/login' : '/register' %>"><%= mode === 'register' ? 'Login' : 'Register' %></a>
+          </p>
+        </div>
+      </section>
+    </main>
+<%- include('partials/footer') %>
