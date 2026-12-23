@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+    <main class="booking-page">
+      <section class="booking-section">
+        <div class="container">
+          <div class="booking-heading">
+            <a class="booking-back" href="/my-appointments"><i class="bi bi-arrow-left" aria-hidden="true"></i> My appointments</a>
+            <span class="eyebrow">Appointment deposit</span>
+            <h1><%= paymentCompleted ? 'Deposit payment confirmed' : 'Payment not completed' %></h1>
+            <p><%= message %></p>
+          </div>
+
+          <div class="booking-card">
+            <section class="booking-confirmation" role="status">
+              <span class="booking-confirmation-icon">
+                <i class="bi <%= paymentCompleted ? 'bi-check2' : 'bi-exclamation-lg' %>" aria-hidden="true"></i>
+              </span>
+              <% if (bookingRecord) { %>
+                <span class="booking-step-kicker">Booking reference #<%= bookingRecord.id %></span>
+                <h2>Thank you, <%= bookingRecord.patientName %></h2>
+                <p>Appointment status: <strong><%= bookingRecord.status %></strong></p>
+                <div class="booking-summary">
+                  <h3><i class="bi bi-clipboard2-check" aria-hidden="true"></i> Appointment details</h3>
+                  <dl>
+                    <div><dt>Specialty</dt><dd><%= bookingRecord.specialty %></dd></div>
+                    <div><dt>Doctor</dt><dd><%= bookingRecord.doctor %></dd></div>
+                    <div><dt>Date</dt><dd><%= bookingRecord.appointmentDateTime.slice(0, 10) %></dd></div>
+                    <div><dt>Time</dt><dd><%= bookingRecord.appointmentDateTime.slice(11, 16) %></dd></div>
+                    <div><dt>Deposit</dt><dd>AED 100 (refundable)</dd></div>
+                  </dl>
+                </div>
+              <% } %>
+              <div class="booking-actions">
+                <a class="btn btn-primary" href="/my-appointments">View my appointments</a>
+                <a class="btn btn-outline-secondary" href="/">Return to home</a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+<%- include('partials/footer') %>

@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+    <main class="appointments-page">
+      <section class="appointments-section container">
+        <div class="appointments-heading">
+          <span class="eyebrow">Your care, all in one place</span>
+          <h1>My Appointments</h1>
+          <p>Signed in as <strong><%= currentUser.email %></strong></p>
+        </div>
+
+        <% if (notice) { %>
+          <div class="booking-alert booking-alert-success" role="status">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <div><strong><%= notice %></strong></div>
+          </div>
+        <% } %>
+
+        <% if (bookings.length === 0) { %>
+          <div class="appointments-empty">
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            <h2>No appointments yet</h2>
+            <p>When you book an appointment using this email, it will appear here.</p>
+            <a class="btn btn-primary" href="/booking">Book an appointment</a>
+          </div>
+        <% } else { %>
+          <div class="appointments-list">
+            <% bookings.forEach((booking) => { %>
+              <article class="appointment-card">
+                <div class="appointment-card-heading">
+                  <div>
+                    <span class="booking-step-kicker"><%= booking.specialty %></span>
+                    <h2><%= booking.doctor %></h2>
+                  </div>
+                  <span class="appointment-status <%= booking.status === 'Cancelled' ? 'is-cancelled' : '' %>"><%= booking.status %></span>
+                </div>
+                <dl>
+                  <div><dt>Date</dt><dd><%= booking.appointmentDateTime.slice(0, 10) %></dd></div>
+                  <div><dt>Time</dt><dd><%= booking.appointmentDateTime.slice(11, 16) %></dd></div>
+                  <div><dt>Patient</dt><dd><%= booking.patientName %></dd></div>
+                </dl>
+                <% if (booking.status !== 'Cancelled') { %>
+                  <form action="/my-appointments/<%= booking.id %>/cancel" method="post">
+                    <button class="btn btn-outline-danger appointment-cancel" type="submit">Cancel</button>
+                  </form>
+                <% } %>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </main>
+<%- include('partials/footer') %>

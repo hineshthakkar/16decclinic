@@ -1,0 +1,125 @@
+<%- include('partials/header') %>
+    <main>
+      <section class="hero-section" id="home">
+        <div class="container">
+          <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+              <span class="eyebrow"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Caring for our JLT community</span>
+              <h1>Your health,<br><span>in caring hands.</span></h1>
+              <p class="hero-clinic"><%= clinicName %></p>
+              <p class="hero-tagline"><%= tagline %></p>
+              <% if (currentUser) { %>
+                <a class="btn btn-primary btn-lg hero-cta" href="/booking">Book an appointment <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+              <% } %>
+              <div class="hero-note"><i class="bi bi-clock" aria-hidden="true"></i> Open Mon–Sat, 9am–9pm</div>
+            </div>
+            <div class="col-lg-5">
+              <div class="hero-art" role="img" aria-label="Illustration of a healthcare professional">
+                <div class="art-circle art-circle-back"></div>
+                <div class="art-circle art-circle-front"></div>
+                <div class="art-card art-card-top"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i><span>Care for every<br>stage of life</span></div>
+                <div class="doctor-illustration">
+                  <div class="doctor-hair"></div>
+                  <div class="doctor-head"><span class="doctor-eye"></span><span class="doctor-eye"></span><span class="doctor-smile"></span></div>
+                  <div class="doctor-neck"></div>
+                  <div class="doctor-coat"><span class="coat-cross"><i class="bi bi-plus-lg"></i></span><span class="coat-pocket"></span></div>
+                  <div class="doctor-stethoscope"></div>
+                </div>
+                <div class="art-card art-card-bottom"><span class="status-dot"></span><span>Here for<br>your wellbeing</span></div>
+                <span class="art-sparkle sparkle-one" aria-hidden="true">✦</span>
+                <span class="art-sparkle sparkle-two" aria-hidden="true">✦</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="specialties-section section-padding" id="specialties">
+        <div class="container">
+          <div class="section-heading text-center">
+            <span class="eyebrow">Thoughtful care, all in one place</span>
+            <h2>Our Specialties</h2>
+            <p>Support for your everyday health, from a team that listens.</p>
+          </div>
+          <div class="row g-4 mt-2">
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card">
+                <span class="specialty-icon"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></span>
+                <h3>General Physician</h3>
+                <p>Everyday check-ups and care for your overall health.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card">
+                <span class="specialty-icon"><i class="bi bi-ear" aria-hidden="true"></i></span>
+                <h3>ENT</h3>
+                <p>Care for concerns affecting your ears, nose and throat.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card">
+                <span class="specialty-icon"><i class="bi bi-emoji-smile" aria-hidden="true"></i></span>
+                <h3>Dentist</h3>
+                <p>Looking after your teeth and supporting a healthy smile.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card">
+                <span class="specialty-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+                <h3>Cardiologist</h3>
+                <p>Heart health consultations and ongoing support.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section section-padding" id="about">
+        <div class="container">
+          <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+              <div class="about-visual">
+                <div class="about-visual-inner"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
+                <span class="about-caption"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> A little closer to care</span>
+              </div>
+            </div>
+            <div class="col-lg-6 offset-lg-1">
+              <span class="eyebrow">A neighbourly approach to health</span>
+              <h2>Care that starts<br>with listening.</h2>
+              <p class="about-copy"><%= clinicName %> is a welcoming place for you and your family to get the care you need. We bring several specialties together in one convenient JLT location, with a focus on clear conversations and thoughtful support at every visit.</p>
+              <a class="text-link" href="#contact">Come and see us <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-section section-padding" id="contact">
+        <div class="container">
+          <div class="contact-panel">
+            <div class="row g-5">
+              <div class="col-lg-5">
+                <span class="eyebrow eyebrow-light">We’re easy to find</span>
+                <h2>Let’s take care<br>of your health.</h2>
+                <p>Get in touch or stop by during opening hours. We look forward to welcoming you.</p>
+                <span class="btn btn-light contact-cta"><i class="bi bi-telephone" aria-hidden="true"></i> <%= phone %></span>
+              </div>
+              <div class="col-lg-6 offset-lg-1">
+                <div class="contact-detail">
+                  <span class="contact-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                  <div><h3>Visit us</h3><p><%= address %></p></div>
+                </div>
+                <div class="contact-detail">
+                  <span class="contact-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+                  <div><h3>Call us</h3><p><%= phone %></p></div>
+                </div>
+                <div class="contact-detail">
+                  <span class="contact-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                  <div><h3>Opening hours</h3><p>Monday–Saturday, 9am–9pm<br>Sunday, closed</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+<%- include('partials/footer') %>
